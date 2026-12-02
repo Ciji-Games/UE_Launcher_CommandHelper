@@ -199,9 +199,18 @@ export function LauncherCard({ project, isEngine = false, isCustomEngine = false
 
   const handleLaunchProject = async () => {
     if (launchDisabled) return;
+    const enginePath = project.engineInstallPath;
+    if (!enginePath || enginePath === 'Unknown') {
+      console.error('Engine path not found for this project');
+      alert('Engine path not found. Please configure the engine path in Settings.');
+      return;
+    }
     try {
       startLaunchCooldown();
-      await invoke('open_file', { path: project.projectPath });
+      await invoke('launch_project', {
+        projectPath: isEngine ? null : project.projectPath,
+        enginePath,
+      });
     } catch (e) {
       console.error('Failed to launch:', e);
       setLaunchDisabled(false);

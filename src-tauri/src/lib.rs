@@ -58,6 +58,7 @@ pub fn run() {
             commands::process::open_folder_in_explorer,
             commands::process::open_uproject_with_rider,
             commands::process::launch_ide_for_project,
+            commands::process::launch_project,
             commands::process::launch_project_with_map,
             commands::process::run_command,
             commands::process::kill_process,

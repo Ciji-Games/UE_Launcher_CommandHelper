@@ -351,7 +351,10 @@ pub async fn regenerate_project(
 
     if open_project_after {
         stream_processor::emit_log(&app, "Opening project...", Some("blue"));
-        let _ = crate::commands::process::open_file(uproject_path.clone());
+        let _ = crate::commands::process::launch_project(
+            Some(uproject_path.clone()),
+            engine_install_path,
+        );
     }
     if open_ide_after {
         stream_processor::emit_log(&app, "Launching IDE...", Some("blue"));

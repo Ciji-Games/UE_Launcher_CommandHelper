@@ -220,12 +220,13 @@ export function useRunScheduledJob() {
                 mapPath,
                 enginePath,
               });
-            } else {
-              await invoke('launch_ide_for_project', {
-                uprojectPath: projectPath,
-                ideKind: selectedIde?.kind ?? 'unknown',
-                ideExePath: selectedIde?.exe_path ?? null,
+            } else if (enginePath && enginePath !== 'Unknown') {
+              await invoke('launch_project', {
+                projectPath,
+                enginePath,
               });
+            } else {
+              throw new Error('Engine path not found for project');
             }
           } else if (step.id === 'movie_render_queue') {
             const mapPath = params.map as string;

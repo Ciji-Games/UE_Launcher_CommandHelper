@@ -22,6 +22,39 @@ pub fn stop_running_process(app: AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+/// Launch a project with the Unreal Engine editor binary, or launch the editor standalone if project_path is None or empty.
+/// Bypasses OS file association by invoking the engine executable directly.
+#[tauri::command]
+pub fn launch_project(
+    project_path: Option<String>,
+    engine_path: String,
+) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        if engine_path.is_empty() || engine_path == "Unknown" || !std::path::Path::new(&engine_path).exists() {
+            return Err(
+                "Engine path not found. Ensure the engine path is configured in Settings.".to_string(),
+            );
+        }
+        let mut args = vec!["/c", "start", "", &engine_path];
+        let p_path = project_path.as_deref().unwrap_or("").trim();
+        if !p_path.is_empty() && p_path != engine_path {
+            args.push(p_path);
+        }
+        std::process::Command::new("cmd")
+            .args(&args)
+            .creation_flags(0x0800_0000u32) // CREATE_NO_WINDOW for cmd
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (project_path, engine_path);
+        return Err("launch_project is only supported on Windows".to_string());
+    }
+    Ok(())
+}
+
 /// Launch a project with a specific map. Spawns UnrealEditor.exe with project_path and map_path.
 /// Uses cmd /c start so the editor opens in a visible window.
 #[tauri::command]

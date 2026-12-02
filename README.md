@@ -6,15 +6,10 @@
 
 Unreal Engine project launcher and toolbox for Windows. Launch projects, run common workflows, schedule batch jobs, and automate builds.
 
-[![Badge Website]][Website]   
-
 <br>
 
 
 <!---------------------------------------------------------------------------->
-
-[Website]: https://donate.stripe.com/aFadR2gGB5dd8FYc3K5wI00
-
 
 <!---------------------------------[ Badges ]---------------------------------->
 
