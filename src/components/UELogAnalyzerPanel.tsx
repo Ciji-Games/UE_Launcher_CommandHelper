@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
+import { readText } from '@tauri-apps/plugin-clipboard-manager';
 import { useLogAnalyzerImport } from '../contexts/LogAnalyzerImportContext';
 
 const LEVELS = ['Fatal', 'Error', 'Warning', 'Display', 'Log', 'Verbose', 'VeryVerbose'] as const;
@@ -800,11 +801,22 @@ export function UELogAnalyzerPanel() {
 
   const handleClipboard = useCallback(async () => {
     try {
+      const t = await readText();
+      if (t && t.trim()) {
+        void processText(t, 'clipboard.log');
+        return;
+      }
+    } catch (err) {
+      console.warn('Tauri clipboard read failed, attempting browser fallback:', err);
+    }
+
+    try {
       const t = await navigator.clipboard.readText();
-      if (t.trim()) processText(t, 'clipboard.log');
-    } catch {
-      // Keep this intentionally lightweight; clipboard can be blocked by OS/webview policy.
-      window.alert('Clipboard access denied.');
+      if (t && t.trim()) {
+        void processText(t, 'clipboard.log');
+      }
+    } catch (err) {
+      console.error('Failed to read clipboard:', err);
     }
   }, [processText]);
 
